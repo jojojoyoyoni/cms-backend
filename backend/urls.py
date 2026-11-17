@@ -7,6 +7,10 @@ from apps.cases.sla_views import (CaseEscalateView, CaseSlaView,
                                   EscalationListView, EscalationResolveView,
                                   EscalationSummaryView, SlaPolicyListCreateView)
 
+from apps.cases.transfer_views import (CaseRequestTransferView, TransferApproveView,
+                                       TransferListView, TransferPendingView,
+                                       TransferRejectView, TransferTargetsView)
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -28,6 +32,13 @@ urlpatterns = [
     path("api/escalations/summary/", EscalationSummaryView.as_view()),
     path("api/escalations/<int:pk>/resolve/", EscalationResolveView.as_view()),
     path("api/escalations/", EscalationListView.as_view()),
+
+    path("api/cases/<int:pk>/request_transfer/", CaseRequestTransferView.as_view()),
+    path("api/cases/transfers/targets/", TransferTargetsView.as_view()),
+    path("api/cases/transfers/pending/", TransferPendingView.as_view()),
+    path("api/cases/transfers/<int:pk>/approve/", TransferApproveView.as_view()),
+    path("api/cases/transfers/<int:pk>/reject/", TransferRejectView.as_view()),
+    path("api/cases/transfers/", TransferListView.as_view()),
     
     # Placeholder routes for apps we will build next
     # path('api/audits/', include('apps.audits.urls')),

@@ -19,21 +19,19 @@ LEVEL_LABELS = {1: "Level 1 – Team Leader", 2: "Level 2 – Org Admin", 3: "Le
 # ── notifications wrapper ─────────────────────────────────────────────
 # ⚠ CHECK ONCE: open apps/notifications/services.py and make sure the call
 # inside _send_one matches your send_notification_to_user() signature.
-def _send_one(user, title: str, message: str):
+def _send_one(user, title: str, message: str, case_id=None):
+    """Send notification via the notification service.
+    Service signature: send_notification_to_user(user_id, message, case_id=None)
+    """
     from apps.notifications.services import send_notification_to_user
-    try:
-        send_notification_to_user(user, title, message)
-    except TypeError:
-        send_notification_to_user(user=user, title=title, message=message)
+    send_notification_to_user(user.pk, f"{title}: {message}", case_id=case_id)
 
-
-def _notify_users(users, title: str, message: str):
+def _notify_users(users, title: str, message: str, case_id=None):
     for u in users:
         try:
-            _send_one(u, title, message)
+            _send_one(u, title, message, case_id=case_id)
         except Exception:
-            logger.exception("SLA notify failed for user %s", getattr(u, "id", "?"))
-
+            logger.exception("Notify failed for user %s", getattr(u, "id", "?"))
 
 # ── recipients ────────────────────────────────────────────────────────
 def _dept_leader_ids(case) -> list[int]:
@@ -106,6 +104,8 @@ def create_escalation(case, level: int, source: str, reason: str,
             recipients,
             f"🚨 [L{level}] Case escalated: {case.case_number}",
             f"{case.title} — {esc.reason}. {esc.note}",
+            case_id=case.id,
+
         )
     return esc
 

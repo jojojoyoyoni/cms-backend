@@ -73,6 +73,64 @@ class CaseNote(models.Model):
 
     def __str__(self):
         return f"Note by {self.author} on {self.case.case_number}"
+# Derive Department/Organization model classes from Case's own FKs (robust to app layout)
+_DeptModel = Case._meta.get_field("department").remote_field.model
+_OrgModel = Case._meta.get_field("organization").remote_field.model
+class CaseTransfer(models.Model):
+    """Tracks case transfers between departments (intra-org) or organizations (cross-org)."""
+    class Type(models.TextChoices):
+        DEPARTMENT = "DEPARTMENT", "Department transfer"
+        ORGANIZATION = "ORGANIZATION", "Organization transfer"
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending approval"
+        APPROVED = "APPROVED", "Approved"
+        REJECTED = "REJECTED", "Rejected"
+        COMPLETED = "COMPLETED", "Completed"
+        CANCELLED = "CANCELLED", "Cancelled"
+
+    case = models.ForeignKey(Case, on_delete=models.CASCADE, related_name="transfers")
+    transfer_type = models.CharField(max_length=12, choices=Type.choices)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
+
+    # ⚠ match the exact model paths used by Case.organization / Case.department
+    source_organization = models.ForeignKey(
+        _OrgModel, on_delete=models.CASCADE,
+        related_name="transfers_outgoing",
+    )
+    target_organization = models.ForeignKey(
+        _OrgModel, on_delete=models.CASCADE,
+        related_name="transfers_incoming",
+    )
+    source_department = models.ForeignKey(
+        _DeptModel, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="transfers_outgoing",
+    )
+    target_department = models.ForeignKey(
+        _DeptModel, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="transfers_incoming",
+    )
+
+    initiated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
+        related_name="transfers_initiated",
+    )
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True,
+        related_name="transfers_approved",
+    )
+    reason = models.TextField()
+    rejection_reason = models.TextField(blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"[{self.transfer_type}] {self.case.case_number} → {self.status}"
 
 class Task(models.Model):
     class Status(models.TextChoices):
