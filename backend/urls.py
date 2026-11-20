@@ -10,6 +10,8 @@ from apps.cases.sla_views import (CaseEscalateView, CaseSlaView,
 from apps.cases.transfer_views import (CaseRequestTransferView, TransferApproveView,
                                        TransferListView, TransferPendingView,
                                        TransferRejectView, TransferTargetsView)
+from apps.cases.dashboard_views import ExecutiveDashboardView
+
 
 
 urlpatterns = [
@@ -25,6 +27,9 @@ urlpatterns = [
     path('api/audits/', include('apps.audits.urls')),
     path('api/reports/', include('apps.reports.urls')),
     path('api/notifications/', include('apps.notifications.urls')),
+
+    path("api/dashboard/executive/", ExecutiveDashboardView.as_view()),
+
 
     path("api/cases/<int:pk>/sla/", CaseSlaView.as_view()),
     path("api/cases/<int:pk>/escalate/", CaseEscalateView.as_view()),
