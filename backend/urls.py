@@ -12,6 +12,9 @@ from apps.cases.transfer_views import (CaseRequestTransferView, TransferApproveV
                                        TransferRejectView, TransferTargetsView)
 from apps.cases.dashboard_views import ExecutiveDashboardView
 
+from apps.cases.task_extras import (TaskActivityFeedView, TaskBulkActionView,
+                                     TaskCommentListCreateView)
+
 
 
 urlpatterns = [
@@ -27,6 +30,10 @@ urlpatterns = [
     path('api/audits/', include('apps.audits.urls')),
     path('api/reports/', include('apps.reports.urls')),
     path('api/notifications/', include('apps.notifications.urls')),
+
+    path("api/tasks/<int:task_id>/comments/", TaskCommentListCreateView.as_view()),
+    path("api/tasks/bulk/", TaskBulkActionView.as_view()),
+    path("api/tasks/activity/", TaskActivityFeedView.as_view()),
 
     path("api/dashboard/executive/", ExecutiveDashboardView.as_view()),
 
